@@ -1,0 +1,20 @@
+# Applies hard limits to PostgreSQL and to the benchmark process (UNTESTED in the authoring sandbox).
+# Choose a tier:  CPUS=2 MEM=4g docker compose up -d db   then   CPUS=2 MEM=4g docker compose run --rm bench
+# NOTE: psutil inside a container reports host-wide CPU/RAM; use cgroup_mem_max_mb and proc_rss_mb
+# columns (cgroup-aware) or run on a VM that really has the target size.
+services:
+  db:
+    image: postgres:16
+    environment: {POSTGRES_USER: bench, POSTGRES_PASSWORD: bench, POSTGRES_DB: bench}
+    ports: ["5432:5432"]
+    cpus: ${CPUS:-2}
+    mem_limit: ${MEM:-4g}
+    shm_size: 512m
+  bench:
+    build: .
+    depends_on: [db]
+    cpus: ${CPUS:-2}
+    mem_limit: ${MEM:-4g}
+    volumes: ["./data:/app/data", "./results:/app/results"]
+    environment: {PGHOST: db}
+    command: ["python", "-m", "etlbench", "all", "--config", "config.docker.yaml"]

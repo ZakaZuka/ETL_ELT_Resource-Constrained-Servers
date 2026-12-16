@@ -1,0 +1,22 @@
+# Main experiment config (PostgreSQL). Hardware limits are applied EXTERNALLY
+# (docker-compose cpus/mem_limit, VM size, cgroups); `hardware_tier` is only the label
+# written to every result row. Run the grid once per tier and keep all results.csv files.
+backend: postgres
+postgres: {dsn: "postgresql://bench:bench@db:5432/bench"}
+duckdb: {path: "results/bench.duckdb", memory_limit: "4GB", threads: 4}   # used if backend: duckdb
+hardware_tier: low-2cpu-4gb
+paths: {data: data, results: results}
+chunk_size: 100000
+datasets:                      # vary noise_ratio to find the crossover point (H2); vary rows for scale
+  - {name: n5m_noise10, rows: 5000000, noise_ratio: 0.10, dup_ratio: 0.05, invalid_ratio: 0.02}
+  - {name: n5m_noise30, rows: 5000000, noise_ratio: 0.30, dup_ratio: 0.05, invalid_ratio: 0.02}
+  - {name: n5m_noise60, rows: 5000000, noise_ratio: 0.60, dup_ratio: 0.05, invalid_ratio: 0.02}
+scenarios: [A, B, C]           # A filtering, B heavy transformations, C concurrent workload
+architectures: [ETL, ELT, HYBRID]
+parallelism: [1, 5, 10, 20, 50]
+repetitions: 5
+shuffle: true                  # randomised run order against drift/caching effects
+seed: 42
+monitor_interval: 0.5
+save_timeseries: true
+concurrent: {history_rows: 2000000, baseline_queries: 10, think_time: 0.05}
