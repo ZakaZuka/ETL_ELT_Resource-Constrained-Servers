@@ -1,0 +1,18 @@
+# Quick sanity run on DuckDB (a few minutes at most). Not a measurement config.
+backend: duckdb
+duckdb: {path: ":memory:", memory_limit: "2GB", threads: 2}
+hardware_tier: smoke-test
+paths: {data: data_smoke, results: results_smoke}
+chunk_size: 20000
+datasets:
+  - {name: s100k_n10, rows: 100000, noise_ratio: 0.1}
+  - {name: s100k_n60, rows: 100000, noise_ratio: 0.6}
+scenarios: [A, B, C]
+architectures: [ETL, ELT, HYBRID]
+parallelism: [1, 4]
+repetitions: 2
+shuffle: true
+seed: 42
+monitor_interval: 0.2
+save_timeseries: true
+concurrent: {history_rows: 100000, baseline_queries: 6, think_time: 0.02}
